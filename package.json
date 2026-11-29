@@ -1,0 +1,8 @@
+{
+  "name": "muse-touchless-museum",
+  "version": "1.0.0",
+  "private": true,
+  "description": "MUSE - touch-free museum companion. Point the camera at art, use finger gestures.",
+  "scripts": { "dev": "vercel dev", "deploy": "vercel --prod" },
+  "engines": { "node": ">=18" }
+}
