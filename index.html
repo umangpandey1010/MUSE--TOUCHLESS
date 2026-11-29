@@ -5,128 +5,146 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>MUSE · Touch-free museum guide</title>
 <style>
-  :root{--bg:#1c1b17;--surface:#26241e;--gold:#c9a45c;--gold-bright:#e6c27a;--text:#f3ead8;--muted:#a79c85;--danger:#c0604f}
+  :root{--bg:#1c1b17;--surface:#26241e;--gold:#c9a45c;--gold-bright:#e6c27a;--text:#f3ead8;--muted:#b8ad95;--danger:#e08a78}
   *{box-sizing:border-box;margin:0;padding:0}
-  html,body{height:100%;background:var(--bg);color:var(--text);font-family:"DM Sans",system-ui,sans-serif;overflow:hidden}
-  h1,h2,.serif{font-family:"Playfair Display",Georgia,serif}
-  .screen{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center}
-  .screen.active{display:flex}
-  .logo{font-family:"Cinzel",Georgia,serif;letter-spacing:.35em;font-size:28px;color:var(--gold-bright)}
-  .btn{margin-top:18px;background:var(--gold);color:#1c1b17;border:0;border-radius:999px;padding:14px 28px;font-weight:600;font-size:16px;cursor:pointer}
-  .btn.ghost{background:transparent;color:var(--gold);border:1px solid var(--gold)}
-  p.lead{color:var(--muted);max-width:340px;line-height:1.5;margin-top:12px}
+  html,body{height:100%;background:var(--bg);color:var(--text);font-family:"DM Sans",system-ui,-apple-system,sans-serif}
+  body{overflow:hidden}
+  .serif{font-family:"Playfair Display",Georgia,serif}
+  .logo{font-family:"Cinzel",Georgia,serif;letter-spacing:.35em;color:var(--gold-bright)}
 
-  /* scan screen */
+  /* screens: only one visible at a time */
+  .screen{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center;overflow:hidden}
+  .screen.active{display:flex}
+
+  .btn{margin-top:18px;background:var(--gold);color:#1c1b17;border:0;border-radius:999px;padding:14px 26px;font-weight:600;font-size:16px;cursor:pointer;min-height:48px}
+  .btn.ghost{background:transparent;color:var(--gold-bright);border:1px solid var(--gold)}
+  .lead{color:var(--muted);max-width:340px;line-height:1.5;margin-top:12px}
+
+  /* welcome */
+  #welcome .how{margin-top:22px;text-align:left;max-width:300px;line-height:2}
+
+  /* scan */
+  #scan{justify-content:flex-start;padding:0}
   #cam{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1);background:#000}
   #overlay{position:fixed;inset:0;width:100%;height:100%;transform:scaleX(-1);pointer-events:none}
-  .frame{position:fixed;inset:12% 10%;border:1px solid rgba(201,164,92,.55);border-radius:6px;pointer-events:none}
-  .topbar{position:fixed;top:0;left:0;right:0;padding:18px 20px;display:flex;justify-content:space-between;align-items:center;background:linear-gradient(#1c1b17cc,transparent)}
-  .hint{position:fixed;left:16px;right:16px;bottom:16px;background:#1c1b17d9;border:1px solid #c9a45c55;border-radius:16px;padding:14px 16px;font-size:14px;line-height:1.5}
-  .gesture-chips{display:flex;gap:8px;justify-content:center;margin-bottom:8px;flex-wrap:wrap}
-  .chip{border:1px solid #c9a45c88;border-radius:999px;padding:6px 12px;font-size:13px;color:var(--gold-bright)}
-  .chip.on{background:var(--gold);color:#1c1b17}
-  #status{font-size:13px;color:var(--muted);margin-bottom:6px;text-align:center}
-  .progress{height:3px;background:#ffffff22;border-radius:3px;overflow:hidden;margin-top:8px}
-  .progress>i{display:block;height:100%;width:0;background:var(--gold-bright);transition:width .1s linear}
+  .frame{position:fixed;inset:14% 12%;border:1px solid rgba(201,164,92,.6);border-radius:8px;pointer-events:none}
+  .topbar{position:fixed;top:0;left:0;right:0;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;background:linear-gradient(#1c1b17e6,#1c1b1700);z-index:5}
+  .topbar button{background:#1c1b17cc;color:var(--gold-bright);border:1px solid var(--gold);border-radius:999px;padding:8px 14px;font-size:14px;cursor:pointer}
+  .panel{position:fixed;left:12px;right:12px;bottom:12px;background:#1c1b17ee;border:1px solid #c9a45c66;border-radius:18px;padding:14px;z-index:5}
+  #status{font-size:14px;color:var(--text);text-align:center;margin-bottom:10px;line-height:1.4;min-height:20px}
+  .gestures{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .gbtn{background:transparent;border:1px solid var(--gold);color:var(--gold-bright);border-radius:14px;padding:10px 4px;font-size:14px;cursor:pointer;min-height:56px;line-height:1.3}
+  .gbtn.on{background:var(--gold);color:#1c1b17}
+  .gbtn small{display:block;color:var(--muted);font-size:11px}
+  .gbtn.on small{color:#1c1b17}
+  .progress{height:4px;background:#ffffff22;border-radius:4px;overflow:hidden;margin-top:10px}
+  .progress>i{display:block;height:100%;width:0;background:var(--gold-bright)}
+  .hint-small{font-size:12px;color:var(--muted);text-align:center;margin-top:8px}
 
-  /* result sheet (Listen / Ask / Explore) */
-  .sheet{position:fixed;left:0;right:0;bottom:0;background:var(--surface);border-top:1px solid #c9a45c66;border-radius:22px 22px 0 0;padding:20px 22px 28px;transform:translateY(105%);transition:transform .3s ease;max-height:70%;overflow:auto;z-index:10}
+  /* result sheet */
+  .sheet{position:fixed;left:0;right:0;bottom:0;background:var(--surface);border-top:1px solid #c9a45c66;border-radius:22px 22px 0 0;padding:22px 22px 28px;transform:translateY(105%);transition:transform .3s ease;max-height:72%;overflow:auto;z-index:20}
   .sheet.open{transform:translateY(0)}
   .sheet .mode{font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--gold)}
-  .sheet h2{font-size:24px;margin:6px 0 4px}
-  .sheet .period{color:var(--gold-bright);font-style:italic;font-family:"Playfair Display",serif}
-  .sheet p{line-height:1.55;margin-top:10px;color:var(--text)}
+  .sheet h2{font-size:24px;margin:6px 0 4px;font-family:"Playfair Display",Georgia,serif;padding-right:30px}
+  .sheet .period{color:var(--gold-bright);font-style:italic;font-family:"Playfair Display",Georgia,serif}
+  .sheet p{line-height:1.55;margin-top:10px}
+  .sheet p.err{color:var(--danger)}
+  .sheet .row{display:flex;gap:8px;margin-top:14px}
+  .sheet input{flex:1;background:#14130f;border:1px solid var(--gold);color:var(--text);border-radius:12px;padding:12px;font-size:16px;min-width:0}
   .sheet .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
-  .sheet .chips button{background:transparent;border:1px solid var(--gold);color:var(--gold-bright);border-radius:999px;padding:8px 14px;font-size:14px;cursor:pointer}
-  .close{position:absolute;top:12px;right:14px;background:none;border:0;color:var(--muted);font-size:22px;cursor:pointer}
-  .pulse{width:14px;height:14px;border-radius:50%;background:var(--gold-bright);display:inline-block;margin-right:8px;animation:p 1s infinite}
-  @keyframes p{50%{opacity:.25}}
+  .sheet .chips button,.sheet .row button{background:transparent;border:1px solid var(--gold);color:var(--gold-bright);border-radius:999px;padding:9px 14px;font-size:14px;cursor:pointer;min-height:40px}
+  .sheet .row button.primary{background:var(--gold);color:#1c1b17;font-weight:600}
+  .close{position:absolute;top:10px;right:14px;background:none;border:0;color:var(--muted);font-size:26px;cursor:pointer;padding:6px}
+  .spin{display:inline-block;width:14px;height:14px;border-radius:50%;border:2px solid var(--gold);border-top-color:transparent;animation:s 0.8s linear infinite;vertical-align:-2px;margin-right:8px}
+  @keyframes s{to{transform:rotate(360deg)}}
 </style>
 </head>
 <body>
 
 <!-- 1. WELCOME -->
 <section class="screen active" id="welcome">
-  <div class="logo">MUSE</div>
-  <h1 style="font-size:30px;margin-top:28px;line-height:1.2">Point. Gesture.<br><span style="color:var(--gold-bright);font-style:italic">Discover.</span></h1>
+  <div class="logo" style="font-size:28px">MUSE</div>
+  <h1 class="serif" style="font-size:30px;margin-top:26px;line-height:1.2">Point. Gesture.<br><span style="color:var(--gold-bright);font-style:italic">Discover.</span></h1>
   <p class="lead">Hold up your hand in front of the camera. No touching, no scanning codes.</p>
-  <div class="lead" style="margin-top:22px;text-align:left;max-width:300px;line-height:2">
+  <div class="how">
     <div>☝️ <b>One finger</b> · Listen to the story</div>
     <div>✌️ <b>Two fingers</b> · Ask a question</div>
     <div>🤟 <b>Three fingers</b> · Explore more</div>
   </div>
   <button class="btn" id="startBtn">Start camera</button>
-  <p class="lead" style="font-size:12px">Camera stays on this device. Photos are only sent when you use Listen, Ask or Explore.</p>
+  <button class="btn ghost" id="noCamBtn">Use without camera</button>
+  <p class="lead" style="font-size:12px">The camera stays on your device. A photo is sent only when you use Listen, Ask or Explore.</p>
+  <p class="lead" id="welcomeMsg" style="font-size:13px;color:var(--danger)"></p>
 </section>
 
-<!-- 2. SCAN (live camera + gestures) -->
-<section class="screen" id="scan" style="padding:0;justify-content:flex-start">
-  <video id="cam" playsinline muted></video>
+<!-- 2. SCAN: live camera + gestures + buttons -->
+<section class="screen" id="scan">
+  <video id="cam" playsinline muted autoplay></video>
   <canvas id="overlay"></canvas>
   <div class="frame"></div>
   <div class="topbar">
     <div class="logo" style="font-size:18px">MUSE</div>
-    <button class="chip" id="muteBtn" style="background:#1c1b17aa">Sound on</button>
+    <button id="backBtn">‹ Back</button>
   </div>
-  <div class="hint">
-    <div class="gesture-chips">
-      <span class="chip" data-g="1">☝️ 1 · Listen</span>
-      <span class="chip" data-g="2">✌️ 2 · Ask</span>
-      <span class="chip" data-g="3">🤟 3 · Explore</span>
+  <div class="panel">
+    <div id="status">Starting camera…</div>
+    <div class="gestures">
+      <button class="gbtn" data-g="1">☝️ 1 finger<small>Listen</small></button>
+      <button class="gbtn" data-g="2">✌️ 2 fingers<small>Ask</small></button>
+      <button class="gbtn" data-g="3">🤟 3 fingers<small>Explore</small></button>
     </div>
-    <div id="status"><span class="pulse"></span>Show your hand to the camera</div>
     <div class="progress"><i id="bar"></i></div>
+    <div class="hint-small">Hold a gesture steady, or tap a button above.</div>
   </div>
 </section>
 
-<!-- Result sheet -->
-<div class="sheet" id="sheet">
+<!-- Result sheet (shared by Listen, Ask, Explore) -->
+<div class="sheet" id="sheet" role="dialog" aria-live="polite">
   <button class="close" id="closeSheet" aria-label="Close">×</button>
-  <div class="mode" id="sheetMode">Listen</div>
-  <h2 id="sheetTitle">Looking…</h2>
-  <div class="period" id="sheetArtist"></div>
+  <div class="mode" id="sheetMode"></div>
+  <h2 id="sheetTitle"></h2>
+  <div class="period" id="sheetSub"></div>
   <p id="sheetBody"></p>
+  <div id="sheetExtra"></div>
   <div class="chips" id="sheetChips"></div>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands@0.4.1675469240/hands.js" crossorigin="anonymous"></script>
-<script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils@0.3.1675466862/camera_utils.js" crossorigin="anonymous"></script>
-<script src="https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils@0.3.1675466124/drawing_utils.js" crossorigin="anonymous"></script>
 <script>
 (() => {
   const $ = id => document.getElementById(id);
   const video = $('cam'), canvas = $('overlay'), ctx = canvas.getContext('2d');
-  const HOLD_MS = 900;            // how long a gesture must stay steady
-  const SCAN_MS = 4000;           // while idle, re-check the painting every few seconds
-  let soundOn = true, currentArtwork = null, lastFrame = null, busy = false;
+  const CDN = 'https://cdn.jsdelivr.net/npm/@mediapipe/hands@0.4.1675469240/';
+  const HOLD_MS = 900, COOLDOWN_MS = 2500;
+
+  let stream = null, handsReady = false, hands = null, running = false, sending = false;
+  let soundOn = true, artwork = null, busy = false;
   let candidate = 0, candidateSince = 0, lastFired = 0;
 
   // ---------- screens ----------
-  const show = id => {
+  function show(id) {
     document.querySelectorAll('.screen').forEach(s => s.classList.toggle('active', s.id === id));
-  };
-  $('startBtn').onclick = startCamera;
+  }
 
-  // ---------- speech out (Listen) ----------
+  // ---------- speech out ----------
   function speak(text) {
-    if (!soundOn || !('speechSynthesis' in window)) return;
+    if (!soundOn || !('speechSynthesis' in window) || !text) return;
     speechSynthesis.cancel();
     const u = new SpeechSynthesisUtterance(text);
     u.rate = 0.95; u.lang = 'en-GB';
     speechSynthesis.speak(u);
   }
-  $('muteBtn').onclick = () => {
-    soundOn = !soundOn;
-    $('muteBtn').textContent = soundOn ? 'Sound on' : 'Sound off';
-    if (!soundOn && 'speechSynthesis' in window) speechSynthesis.cancel();
-  };
+  function setStatus(t) { $('status').textContent = t; }
 
   // ---------- sheet ----------
-  function openSheet(mode, title, artist, body, chips = []) {
+  function sheet({ mode, title = '', sub = '', body = '', error = false, extra = null, chips = [] }) {
     $('sheetMode').textContent = mode;
-    $('sheetTitle').textContent = title || 'Not sure yet';
-    $('sheetArtist').textContent = artist || '';
-    $('sheetBody').textContent = body || '';
+    $('sheetTitle').textContent = title;
+    $('sheetSub').textContent = sub;
+    const p = $('sheetBody');
+    p.textContent = body;
+    p.className = error ? 'err' : '';
+    const ex = $('sheetExtra'); ex.innerHTML = '';
+    if (extra) ex.appendChild(extra);
     const box = $('sheetChips'); box.innerHTML = '';
     chips.forEach(c => {
       const b = document.createElement('button');
@@ -134,157 +152,236 @@
     });
     $('sheet').classList.add('open');
   }
+  function loadingSheet(mode, text) {
+    sheet({ mode, title: 'One moment', body: '' });
+    $('sheetBody').innerHTML = '<span class="spin"></span>' + text;
+  }
   $('closeSheet').onclick = () => $('sheet').classList.remove('open');
 
-  // ---------- camera frame helpers ----------
+  // ---------- frame capture ----------
   function grabFrame() {
+    const w = 640, h = Math.round(640 * (video.videoHeight || 480) / (video.videoWidth || 640));
     const c = document.createElement('canvas');
-    const w = 640, h = Math.round(640 * video.videoHeight / (video.videoWidth || 1));
     c.width = w; c.height = h;
     c.getContext('2d').drawImage(video, 0, 0, w, h);
-    return c.toDataURL('image/jpeg', 0.8).split(',')[1];   // base64, no prefix
+    return c.toDataURL('image/jpeg', 0.8).split(',')[1];
   }
+
+  // ---------- server calls with clear errors ----------
   async function post(path, body) {
-    const r = await fetch(path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
-    if (!r.ok) throw new Error('Server ' + r.status);
-    return r.json();
-  }
-  async function identify() {
-    if (currentArtwork) return currentArtwork;
-    const data = await post('/api/identify', { image: grabFrame() });
-    if (data.title) currentArtwork = data;
+    let r, data = {};
+    try {
+      r = await fetch(path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+      data = await r.json().catch(() => ({}));
+    } catch (e) {
+      throw new Error('No connection to the MUSE server. Check your internet and try again.');
+    }
+    if (!r.ok) {
+      const detail = data.error || ('server error ' + r.status);
+      throw new Error(detail);
+    }
     return data;
   }
-  const artworkLabel = a => a ? `${a.title}${a.artist ? ' by ' + a.artist : ''}` : '';
+  const label = a => a && a.title ? a.title + (a.artist ? ' by ' + a.artist : '') : '';
 
-  // ---------- GESTURE ACTIONS ----------
+  async function identify() {
+    if (artwork && artwork.title) return artwork;
+    const d = await post('/api/identify', { image: grabFrame() });
+    if (d.title) artwork = d;
+    return d;
+  }
+
+  // ---------- actions ----------
   async function doListen() {
-    $('status').textContent = 'Listening to the painting…';
-    openSheet('Listen', 'Looking…', '', '');
+    loadingSheet('Listen', 'Looking at the painting…');
     try {
       const a = await identify();
-      const text = a.title ? `${a.title}. ${a.description}` : a.description;
-      openSheet('Listen', a.title || 'Not sure yet', [a.artist, a.year].filter(Boolean).join(' · '), a.description,
-        [{ label: 'Replay', onClick: () => speak(text) }, { label: 'Ask a question', onClick: () => doAsk() }]);
+      if (!a.description && !a.title) throw new Error('I could not see a painting. Move closer and try again.');
+      const text = (a.title ? a.title + '. ' : '') + (a.description || '');
+      sheet({
+        mode: 'Listen', title: a.title || 'Not sure yet',
+        sub: [a.artist, a.year].filter(Boolean).join(' · '),
+        body: a.description,
+        chips: [{ label: 'Replay', onClick: () => speak(text) }, { label: 'Ask a question', onClick: () => doAsk() }]
+      });
       speak(text);
-    } catch (e) { openSheet('Listen', 'Could not look that up', '', 'Check your connection and try again.'); }
+    } catch (e) {
+      sheet({ mode: 'Listen', title: 'Could not look that up', body: e.message, error: true,
+        chips: [{ label: 'Try again', onClick: doListen }] });
+    }
   }
 
   function doAsk() {
-    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-    const onAnswer = async question => {
-      openSheet('Ask', 'Thinking…', '', `You asked: “${question}”`);
-      try {
-        const data = await post('/api/ask', { image: grabFrame(), question, artwork: artworkLabel(currentArtwork) });
-        openSheet('Ask', question, artworkLabel(currentArtwork), data.answer,
-          [{ label: 'Hear answer', onClick: () => speak(data.answer) }]);
-        speak(data.answer);
-      } catch (e) { openSheet('Ask', 'Could not answer', '', 'Please try again.'); }
-    };
-    if (!SR) {
-      const q = prompt('Type your question about this artwork:');
-      if (q) onAnswer(q);
-      return;
+    const input = document.createElement('input');
+    input.placeholder = 'Type your question…';
+    input.setAttribute('aria-label', 'Your question');
+    const row = document.createElement('div'); row.className = 'row';
+    const send = document.createElement('button'); send.className = 'primary'; send.textContent = 'Ask';
+    row.append(input, send);
+    if (window.SpeechRecognition || window.webkitSpeechRecognition) {
+      const mic = document.createElement('button'); mic.textContent = '🎤 Speak';
+      mic.onclick = () => listenOnce(q => { input.value = q; askQuestion(q); });
+      row.append(mic);
     }
+    send.onclick = () => input.value.trim() && askQuestion(input.value.trim());
+    input.onkeydown = e => { if (e.key === 'Enter' && input.value.trim()) askQuestion(input.value.trim()); };
+    sheet({ mode: 'Ask', title: 'Ask about this painting', body: 'Type a question, or tap Speak and ask out loud.', extra: row });
+    setTimeout(() => input.focus(), 300);
+  }
+
+  function listenOnce(onText) {
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
     const rec = new SR(); rec.lang = 'en-GB'; rec.interimResults = false;
-    openSheet('Ask', 'Listening…', '', 'Ask your question now.');
-    rec.onresult = e => onAnswer(e.results[0][0].transcript);
-    rec.onerror = () => openSheet('Ask', 'I did not catch that', '', 'Show two fingers again to retry.');
-    rec.start();
+    rec.onresult = e => onText(e.results[0][0].transcript);
+    rec.onerror = () => sheet({ mode: 'Ask', title: 'I did not catch that', body: 'Please type your question or tap Speak again.', error: true });
+    try { rec.start(); } catch (e) {}
+  }
+
+  async function askQuestion(question) {
+    loadingSheet('Ask', `You asked: “${question}”`);
+    try {
+      const d = await post('/api/ask', { image: grabFrame(), question, artwork: label(artwork) });
+      sheet({ mode: 'Ask', title: question, sub: label(artwork), body: d.answer,
+        chips: [{ label: 'Hear answer', onClick: () => speak(d.answer) }, { label: 'Ask another', onClick: () => doAsk() }] });
+      speak(d.answer);
+    } catch (e) {
+      sheet({ mode: 'Ask', title: 'Could not answer', body: e.message, error: true,
+        chips: [{ label: 'Try again', onClick: () => askQuestion(question) }] });
+    }
   }
 
   function doExplore() {
-    const a = currentArtwork;
-    const title = a ? a.title : 'this artwork';
-    openSheet('Explore', 'Explore ' + title, a?.artist || '',
-      'Choose a path. Show three fingers again to close this panel.',
-      [
-        { label: 'The story behind it', onClick: () => askText(`Tell me the story behind ${title}`) },
-        { label: 'Look closer', onClick: () => askText(`What should I look for in ${title}?`) },
-        { label: 'Similar works', onClick: () => askText(`Name two similar works to ${title} and why`) },
-        { label: 'Who made it', onClick: () => askText(`Who made ${title} and what was their life like?`) }
-      ]);
-  }
-  async function askText(question) {
-    openSheet('Explore', 'Thinking…', '', '');
-    try {
-      const data = await post('/api/ask', { image: grabFrame(), question, artwork: artworkLabel(currentArtwork) });
-      openSheet('Explore', question, artworkLabel(currentArtwork), data.answer, [{ label: 'Hear it', onClick: () => speak(data.answer) }]);
-      speak(data.answer);
-    } catch (e) { openSheet('Explore', 'Could not load', '', 'Please try again.'); }
+    const t = artwork && artwork.title ? artwork.title : 'this painting';
+    sheet({
+      mode: 'Explore', title: 'Explore ' + t, sub: artwork?.artist || '',
+      body: 'Choose a path.',
+      chips: [
+        { label: 'The story behind it', onClick: () => askQuestion(`Tell me the story behind ${t}`) },
+        { label: 'Look closer', onClick: () => askQuestion(`What should I look for in ${t}?`) },
+        { label: 'Similar works', onClick: () => askQuestion(`Name two similar works to ${t} and why`) },
+        { label: 'Who made it', onClick: () => askQuestion(`Who made ${t} and what was their life like?`) }
+      ]
+    });
   }
 
   const ACTIONS = { 1: doListen, 2: doAsk, 3: doExplore };
 
-  // ---------- finger counting from MediaPipe hand landmarks ----------
-  // Tip landmarks 8,12,16,20 (index..pinky); PIP joints 6,10,14,18.
-  // A finger counts as up when its tip is above its middle joint (smaller y).
+  function runGesture(n) {
+    if (busy) return;
+    busy = true;
+    document.querySelectorAll('.gbtn').forEach(b => b.classList.toggle('on', +b.dataset.g === n));
+    Promise.resolve(ACTIONS[n]()).finally(() => {
+      busy = false;
+      setTimeout(() => document.querySelectorAll('.gbtn').forEach(b => b.classList.remove('on')), 800);
+    });
+  }
+  document.querySelectorAll('.gbtn').forEach(b => b.onclick = () => runGesture(+b.dataset.g));
+
+  // ---------- finger counting (MediaPipe landmarks) ----------
+  // Tip 8/12/16/20 is above its middle joint 6/10/14/18 → finger is up.
   function countFingers(lm) {
     let n = 0;
-    [[8, 6], [12, 10], [16, 14], [20, 18]].forEach(([tip, pip]) => { if (lm[tip].y < lm[pip].y) n++; });
+    [[8, 6], [12, 10], [16, 14], [20, 18]].forEach(([t, p]) => { if (lm[t].y < lm[p].y) n++; });
     return n;
   }
 
-  function drawHand(lm) {
+  function onHandResults(res) {
+    canvas.width = video.videoWidth || 640; canvas.height = video.videoHeight || 480;
     ctx.clearRect(0, 0, canvas.width, canvas.height);
+    const hand = res.multiHandLandmarks && res.multiHandLandmarks[0];
+    if (!hand) {
+      candidate = 0; $('bar').style.width = '0%';
+      document.querySelectorAll('.gbtn').forEach(b => b.classList.remove('on'));
+      if (!busy) setStatus('Show your hand to the camera, or tap a button below.');
+      return;
+    }
     ctx.fillStyle = '#e6c27a';
-    lm.forEach(p => { ctx.beginPath(); ctx.arc(p.x * canvas.width, p.y * canvas.height, 3, 0, 6.283); ctx.fill(); });
-  }
+    hand.forEach(p => { ctx.beginPath(); ctx.arc(p.x * canvas.width, p.y * canvas.height, 3, 0, 6.283); ctx.fill(); });
 
-  // ---------- MediaPipe ----------
-  const hands = new Hands({ locateFile: f => `https://cdn.jsdelivr.net/npm/@mediapipe/hands@0.4.1675469240/${f}` });
-  hands.setOptions({ maxNumHands: 1, modelComplexity: 1, minDetectionConfidence: 0.6, minTrackingConfidence: 0.5 });
-
-  hands.onResults(res => {
-    canvas.width = video.videoWidth; canvas.height = video.videoHeight;
-    if (!res.multiHandLandmarks || !res.multiHandLandmarks.length) {
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      candidate = 0; $('bar').style.width = '0%';
-      if (!busy) $('status').textContent = 'Show your hand to the camera';
-      return;
-    }
-    const lm = res.multiHandLandmarks[0];
-    drawHand(lm);
-    const n = countFingers(lm);
-    if (n === 0 || n > 3) {                      // fist or open hand: no action
-      candidate = 0; $('bar').style.width = '0%';
-      document.querySelectorAll('.chip[data-g]').forEach(c => c.classList.remove('on'));
-      return;
-    }
-    document.querySelectorAll('.chip[data-g]').forEach(c => c.classList.toggle('on', +c.dataset.g === n));
+    const n = countFingers(hand);
+    if (n < 1 || n > 3) { candidate = 0; $('bar').style.width = '0%'; if (!busy) setStatus(`${n} fingers: show 1, 2 or 3.`); return; }
+    if (!busy) setStatus(`Hold ${n} finger${n > 1 ? 's' : ''} steady…`);
     const now = performance.now();
     if (n !== candidate) { candidate = n; candidateSince = now; }
     const held = now - candidateSince;
     $('bar').style.width = Math.min(100, held / HOLD_MS * 100) + '%';
-    // fire once the same count has been held steady, then wait before the next one
-    if (held >= HOLD_MS && now - lastFired > 2500 && !busy) {
-      lastFired = now; candidate = 0;
-      busy = true;
-      Promise.resolve(ACTIONS[n]()).finally(() => { busy = false; });
-    }
-  });
-
-  // ---------- camera ----------
-  async function startCamera() {
-    try {
-      const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment', width: 1280, height: 720 }, audio: false });
-      video.srcObject = stream;
-      await video.play();
-      show('scan');
-      const cam = new Camera(video, { onFrame: async () => { await hands.send({ image: video }); }, width: 1280, height: 720 });
-      cam.start();
-      // Automatic recognition: while idle, quietly identify the painting so Listen is instant
-      setInterval(async () => {
-        if (busy || currentArtwork || !video.videoWidth) return;
-        try { const d = await post('/api/identify', { image: grabFrame() }); if (d.title && d.confidence >= 0.6) { currentArtwork = d; $('status').textContent = `Recognised: ${artworkLabel(d)}`; } } catch {}
-      }, SCAN_MS * 2);
-    } catch (e) {
-      alert('Camera permission is needed for gestures. Please allow camera access and reload.');
+    if (held >= HOLD_MS && now - lastFired > COOLDOWN_MS && !busy) {
+      lastFired = now; candidate = 0; $('bar').style.width = '0%';
+      runGesture(n);
     }
   }
 
-  // keyboard fallback for testing without a camera: 1, 2, 3
-  addEventListener('keydown', e => { if (ACTIONS[e.key] && $('scan').classList.contains('active') && !busy) ACTIONS[e.key](); });
+  // ---------- load MediaPipe safely ----------
+  function loadScript(src) {
+    return new Promise((resolve, reject) => {
+      const s = document.createElement('script');
+      s.src = src; s.crossOrigin = 'anonymous';
+      s.onload = resolve; s.onerror = () => reject(new Error('blocked: ' + src));
+      document.head.appendChild(s);
+    });
+  }
+  async function loadHandTracking() {
+    if (handsReady) return true;
+    try {
+      await loadScript(CDN + 'hands.js');
+      hands = new Hands({ locateFile: f => CDN + f });
+      hands.setOptions({ maxNumHands: 1, modelComplexity: 1, minDetectionConfidence: 0.6, minTrackingConfidence: 0.5 });
+      hands.onResults(onHandResults);
+      handsReady = true;
+    } catch (e) {
+      handsReady = false;
+    }
+    return handsReady;
+  }
+
+  // ---------- camera loop ----------
+  async function frameLoop() {
+    if (!running) return;
+    if (handsReady && !sending && video.readyState >= 2) {
+      sending = true;
+      try { await hands.send({ image: video }); } catch (e) {}
+      sending = false;
+    }
+    requestAnimationFrame(frameLoop);
+  }
+
+  async function startCamera() {
+    $('welcomeMsg').textContent = '';
+    show('scan');
+    setStatus('Starting camera…');
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: 'user', width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false
+      });
+    } catch (e) {
+      setStatus('Camera is blocked. Allow camera access in your browser (lock icon in the address bar), then press Back and Start again. You can still use the buttons below.');
+      return;
+    }
+    video.srcObject = stream;
+    await video.play().catch(() => {});
+    running = true;
+    setStatus('Loading hand tracking…');
+    const ok = await loadHandTracking();
+    setStatus(ok
+      ? 'Show your hand to the camera, or tap a button below.'
+      : 'Hand tracking could not load (check your internet). Tap a button below instead.');
+    frameLoop();
+  }
+
+  function stopCamera() {
+    running = false;
+    if (stream) stream.getTracks().forEach(t => t.stop());
+    stream = null; video.srcObject = null;
+  }
+
+  $('startBtn').onclick = startCamera;
+  $('noCamBtn').onclick = () => { show('scan'); setStatus('Camera off. Tap a button below to explore.'); };
+  $('backBtn').onclick = () => { stopCamera(); show('welcome'); };
+
+  // keyboard: 1 / 2 / 3 while on the scan screen
+  addEventListener('keydown', e => {
+    if ($('scan').classList.contains('active') && ACTIONS[e.key]) runGesture(+e.key);
+  });
 })();
 </script>
 </body>

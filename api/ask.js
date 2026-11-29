@@ -1,6 +1,7 @@
 // POST { image?: "<base64 jpeg>", question: "...", artwork?: "title - artist" } -> { answer }
 export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).json({ error: 'POST only' });
+  if (!process.env.ANTHROPIC_API_KEY) return res.status(500).json({ error: 'The server has no ANTHROPIC_API_KEY yet. Add it in Vercel → Settings → Environment Variables, then redeploy.' });
   const { image, question, artwork } = req.body || {};
   if (!question) return res.status(400).json({ error: 'question missing' });
 
@@ -21,6 +22,6 @@ export default async function handler(req, res) {
     body: JSON.stringify({ model: 'claude-haiku-5-5', max_tokens: 300, messages: [{ role: 'user', content }] })
   });
   const data = await r.json();
-  if (!r.ok) return res.status(502).json({ error: 'ask failed', detail: data });
+  if (!r.ok) return res.status(502).json({ error: 'Claude could not answer: ' + (data?.error?.message || r.status) });
   return res.status(200).json({ answer: (data.content || []).map(b => b.text || '').join('').trim() });
 }
